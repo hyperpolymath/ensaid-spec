@@ -172,7 +172,8 @@
       ],
       "properties": {
         "capability": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "side_effects": {
           "type": "array",
@@ -221,7 +222,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "minLength": 1
         }
       }
     },
@@ -265,7 +267,8 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "fidelity"
+        "fidelity",
+        "evidence"
       ],
       "properties": {
         "fidelity": {
@@ -278,15 +281,39 @@
           ]
         },
         "validation_target": {
-          "type": "string"
+          "type": "string",
+          "minLength": 1
         },
         "evidence": {
-          "type": [
-            "string",
-            "null"
-          ]
+          "type": "string",
+          "minLength": 1,
+          "description": "Reference to evidence carrying the fidelity-specific provenance required by Section 09. Consumers must resolve and verify its structure."
+        },
+        "generator": {
+          "type": "string",
+          "minLength": 1
         }
-      }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "fidelity": {
+                "const": "heuristic"
+              }
+            },
+            "required": [
+              "fidelity"
+            ]
+          },
+          "then": {
+            "required": [
+              "generator",
+              "validation_target"
+            ]
+          }
+        }
+      ]
     },
     "continuation": {
       "type": "object",
@@ -300,7 +327,8 @@
           "type": [
             "string",
             "null"
-          ]
+          ],
+          "minLength": 1
         },
         "open_questions": {
           "type": "array",
@@ -310,5 +338,6 @@
         }
       }
     }
-  }
+  },
+  "$comment": "SPDX-License-Identifier: CC-BY-SA-4.0. Consumers must additionally resolve claim participant identifiers against participants and translation evidence references against evidence, including the fidelity-specific evidence required by Section 09."
 }

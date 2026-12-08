@@ -60,7 +60,7 @@ Continuations MUST reference the predecessor record or explicitly declare none. 
 
 === S10-7 Translation fidelity
 
-When an interaction performs a translation, its outcome MUST conform to Section 09's fidelity vocabulary and evidence requirements. Heuristic proposals MUST NOT be called exact merely because tests pass or time has elapsed. If a faithful transformation cannot be justified, it MUST be labelled refused.
+When an interaction performs a translation, its outcome MUST conform to Section 09's fidelity vocabulary and evidence requirements. Heuristic proposals MUST NOT be called exact merely because tests pass or time has elapsed. A heuristic proposal MUST identify its generator and validation target and remain explicitly heuristic. A transformation that cannot meet the declared fidelity or its required evidence MUST be labelled refused. Every fidelity value MUST reference its Section 09 evidence, including a refusal reason for refused translations.
 
 == Ownership and integration seams
 
@@ -90,6 +90,8 @@ The experimental profile SHOULD be tested with:
 == Worked example and compatibility register
 
 See link:../docs/examples/affinescript-interaction-record.adoc[AffineScript worked interaction] and link:../docs/interaction-record-compatibility.adoc[compatibility and seam register].
+
+Consumers MUST check that every intent originator and interpretation participant identifies a declared participant. Consumers MUST resolve each translation evidence reference and check the fidelity-specific evidence required by Section 09. JSON Schema validation alone does not establish these relationships. An unresolved participant or evidence reference MUST fail conformance validation.
 
 == Status and unresolved questions
 

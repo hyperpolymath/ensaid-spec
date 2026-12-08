@@ -64,11 +64,17 @@ This example contains *no actual execution*, compiler output, proof, BoJ receipt
     "status": "not-started",
     "receipt": null
   },
-  "evidence": [],
+  "evidence": [{
+    "producer": "illustrative-drafter",
+    "kind": "generator-provenance",
+    "locator": "example:illustrative-drafter",
+    "verification": "unverified"
+  }],
   "translation": {
     "fidelity": "heuristic",
+    "generator": "illustrative-drafter",
     "validation_target": "AffineScript compiler and applicable soundness tests",
-    "evidence": null
+    "evidence": "#/evidence/0"
   },
   "continuation": {
     "predecessor": null,
