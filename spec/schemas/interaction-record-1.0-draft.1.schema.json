@@ -1,0 +1,599 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "SPDX-License-Identifier: CC-BY-SA-4.0",
+  "$id": "https://github.com/hyperpolymath/ensaid-spec/blob/main/spec/schemas/interaction-record-1.0-draft.1.schema.json",
+  "title": "eNSAID Section 10 interaction record 1.0 draft 1",
+  "description": "Structural profile. Consumers also check local references, evidence kinds and external provenance under Section 10. Validation grants no authority.",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "\\S"
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "record_id",
+    "interaction_id",
+    "participants",
+    "intent",
+    "interpretations",
+    "obligations",
+    "authority",
+    "action",
+    "execution",
+    "evidence",
+    "continuation"
+  ],
+  "properties": {
+    "schema": {
+      "const": "ensaid-interaction/1.0-draft.1"
+    },
+    "record_id": {
+      "$ref": "#/$defs/text"
+    },
+    "interaction_id": {
+      "$ref": "#/$defs/text"
+    },
+    "participants": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/text"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "human",
+              "thing",
+              "system",
+              "organisation"
+            ]
+          }
+        }
+      }
+    },
+    "intent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "originator",
+        "target"
+      ],
+      "properties": {
+        "originator": {
+          "$ref": "#/$defs/text"
+        },
+        "target": {
+          "$ref": "#/$defs/text"
+        },
+        "request": {
+          "$ref": "#/$defs/text"
+        },
+        "request_ref": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "oneOf": [
+        {
+          "required": [
+            "request"
+          ]
+        },
+        {
+          "required": [
+            "request_ref"
+          ]
+        }
+      ]
+    },
+    "interpretations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "participant",
+          "status",
+          "claim"
+        ],
+        "properties": {
+          "participant": {
+            "$ref": "#/$defs/text"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "proposed",
+              "asserted",
+              "accepted",
+              "disputed",
+              "superseded"
+            ]
+          },
+          "claim": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "ref",
+          "status"
+        ],
+        "properties": {
+          "ref": {
+            "$ref": "#/$defs/text"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "satisfied",
+              "unsatisfied",
+              "blocked",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "authority": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "scope",
+        "decision"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/text"
+        },
+        "decision": {
+          "type": "string",
+          "enum": [
+            "pending",
+            "authorised",
+            "denied",
+            "revoked"
+          ]
+        },
+        "scope": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "side_effects",
+        "status"
+      ],
+      "properties": {
+        "capability": {
+          "$ref": "#/$defs/text"
+        },
+        "side_effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not-started",
+            "proposed",
+            "dispatched",
+            "completed",
+            "failed",
+            "cancelled"
+          ]
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "status",
+        "receipt"
+      ],
+      "properties": {
+        "provider": {
+          "$ref": "#/$defs/text"
+        },
+        "status": {
+          "type": "string",
+          "enum": [
+            "not-started",
+            "queued",
+            "accepted",
+            "completed",
+            "failed",
+            "cancelled",
+            "unknown"
+          ]
+        },
+        "receipt": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "not-started"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "receipt": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "producer",
+          "kind",
+          "locator",
+          "verification"
+        ],
+        "properties": {
+          "producer": {
+            "$ref": "#/$defs/text"
+          },
+          "kind": {
+            "$ref": "#/$defs/text"
+          },
+          "locator": {
+            "$ref": "#/$defs/text"
+          },
+          "verification": {
+            "type": "string",
+            "enum": [
+              "unverified",
+              "reported",
+              "verified",
+              "rejected"
+            ]
+          }
+        }
+      }
+    },
+    "translation": {
+      "type": "object",
+      "required": [
+        "fidelity",
+        "evidence"
+      ],
+      "properties": {
+        "fidelity": {
+          "type": "string",
+          "enum": [
+            "exact",
+            "conservative",
+            "heuristic",
+            "refused"
+          ]
+        },
+        "evidence": {
+          "type": "string",
+          "pattern": "^#/evidence/(0|[1-9][0-9]*)$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "fidelity": {
+                "enum": [
+                  "exact",
+                  "conservative"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "theory_pack": {
+                "$ref": "#/$defs/text"
+              },
+              "backend": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "theory_pack",
+              "backend"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fidelity": {
+                "enum": [
+                  "conservative"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "losses": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/text"
+                }
+              }
+            },
+            "required": [
+              "losses"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fidelity": {
+                "enum": [
+                  "heuristic"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "generator": {
+                "$ref": "#/$defs/text"
+              },
+              "validation_target": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "generator",
+              "validation_target"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "fidelity": {
+                "enum": [
+                  "refused"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "reason_code": {
+                "$ref": "#/$defs/text"
+              }
+            },
+            "required": [
+              "reason_code"
+            ]
+          }
+        }
+      ],
+      "unevaluatedProperties": false
+    },
+    "continuation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "predecessor",
+        "open_questions"
+      ],
+      "properties": {
+        "predecessor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/text"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "open_questions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "not-started",
+                  "proposed"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "not-started"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "dispatched"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "queued",
+                  "accepted",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "completed"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "completed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "failed"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "failed"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "action": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "cancelled"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "execution": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "enum": [
+                  "cancelled",
+                  "not-started"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

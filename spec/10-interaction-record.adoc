@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: CC-BY-SA-4.0
 = eNSAID Section 10: Interaction Record (Experimental Extension)
-:version: 0.1.0-draft
-:status: Proposal, not ratified
+:version: 1.0-draft.1
+:status: Experimental RFC, open for review
 :toc: left
 :toclevels: 3
 
@@ -20,7 +20,11 @@ It is *not* a panel contract, a panel lifecycle, a private reasoning trace, a Bo
 
 An *interaction* is a bounded task, not a claim that a participant has a continuous identity. A *participant* is an identified source of claims or decisions, not necessarily a human. An *interpretation* is an attributable, potentially disputed account of intent or meaning. An *obligation reference* points to an authoritative external contract. An *execution receipt* is evidence reported by an executor; it does not by itself prove semantic correctness.
 
-The profile is transport-neutral and can be stored or exchanged using a format negotiated by its consumers. The link:schemas/interaction-record-0.1.schema.json[candidate JSON Schema] checks only structural shape, not authenticated identity, authority, semantic correctness or receipt integrity. It is not a new universal wire protocol.
+The profile is transport-neutral. A consumer MUST select a negotiated version
+before interpreting a record. The link:schemas/interaction-record-1.0-draft.1.schema.json[1.0 draft 1 JSON Schema]
+checks structure. Local references require a second pass. Authentication,
+authority, receipt integrity and semantic correctness require independent checks.
+The link:schemas/interaction-record-0.1.schema.json[0.1 proposal] remains available.
 
 == Relationship to existing specifications
 
@@ -28,7 +32,7 @@ The profile is transport-neutral and can be stored or exchanged using a format n
 * Section 05 governs structural contracts for *panels*; interaction records MAY refer to such contracts but are not substitutes for them.
 * Section 07 governs Contractiles and applicable governance; this extension MUST NOT independently decide those rules.
 * Section 08 governs obligation satisfaction and dependency propagation; interaction records MUST refer to its results rather than inventing another constraint solver.
-* Section 09 governs translation honesty. Where a translation is claimed, a record MUST use \`exact\`, \`conservative\`, \`heuristic\` or \`refused\` and include the evidence required by Section 09.
+* Section 09 governs translation honesty. Where a translation is claimed, a record MUST use `exact`, `conservative`, `heuristic` or `refused` and include the evidence required by Section 09.
 * BoJ remains responsible for its own capability discovery, coordination and dispatch; Hypatia remains responsible for its own governance findings. A recorded claim from either system MUST be distinguished from verified execution evidence.
 * The normative DEED grammar, K9 component contract and K9 coordination grammar remain external standards. No part of this profile attempts to parse or reinterpret those formats.
 
@@ -75,26 +79,114 @@ When an interaction performs a translation, its outcome MUST conform to Section 
 | S-06 | External evidence/continuity systems | Link provenance and temporal relations without asserting ontological identity
 |===
 
-== Minimal conformance tests
+== JSON profile for 1.0 draft 1
 
-The experimental profile SHOULD be tested with:
+=== Reading a record
 
-. A record with distinct human and agent interpretations, preserving both.
-. A pending authorisation and not-started action; no receipt may be fabricated.
-. A completed action with an external receipt but unknown semantic validation.
-. A \`heuristic\` translation with a validation target, never silently promoted to \`exact\`.
-. A missing obligation or unknown status which is never marked satisfied by default.
-. A continuation preserving predecessor and a superseded interpretation.
-. A rejected record missing participant attribution, schema identifier or evidence provenance.
+. Select `ensaid-interaction/1.0-draft.1` by exact match. A consumer that does
+  not support the identifier MUST decline this profile. It MAY continue using
+  Sections 01–09 independently.
+. Validate the closed JSON objects against the selected Draft 2020-12 schema.
+  Every text field MUST contain a non-whitespace character.
+. Check the local relationships below. A structural or local failure MUST
+  prevent acceptance under this profile. Keep the original available for
+  diagnosis subject to the applicable retention policy.
+. Treat external claims as reports until independently checked. A consumer
+  MUST NOT turn a successful parse into permission, dispatch or a verified result.
 
-== Worked example and compatibility register
+The issuer MUST allocate a fresh `record_id` for each snapshot. An
+`interaction_id` groups snapshots of the same task. A non-null
+`continuation.predecessor` names an earlier record and MUST differ from
+`record_id`. Links alone establish neither history integrity nor identity.
+Participant IDs MUST be unique within a record. Each `intent.originator` and
+each interpretation's `participant` MUST match exactly one of those IDs.
+Authority sources, providers and evidence producers can be external.
 
-See link:../docs/examples/affinescript-interaction-record.adoc[AffineScript worked interaction] and link:../docs/interaction-record-compatibility.adoc[compatibility and seam register].
+Intent MUST contain exactly one of `request` and `request_ref`. A request
+reference MUST identify an immutable revision. Consumers SHOULD prefer an
+access-controlled reference when the request contains sensitive information.
+Do not include credentials, private reasoning or bearer URLs in a record.
+A reader MUST NOT fetch untrusted locators merely to validate the record.
 
-Consumers MUST check that every intent originator and interpretation participant identifies a declared participant. Consumers MUST resolve each translation evidence reference and check the fidelity-specific evidence required by Section 09. JSON Schema validation alone does not establish these relationships. An unresolved participant or evidence reference MUST fail conformance validation.
+An empty list of obligations means no results were supplied. Missing results
+and `unknown` MUST NOT be counted as satisfied. Preserve a blocked result
+alongside the source report that identifies its upstream failure.
 
-== Status and unresolved questions
+=== Action and execution
 
-The profile is suitable for review, not adoption. Open design questions include identifier allocation, privacy/redaction, signature verification, mixed-schema-version exchange, conflict resolution and whether any existing Contractile representation can host the record without a dedicated interchange document.
+For one attempt, only these pairs are valid. A later attempt SHOULD use a new
+snapshot and preserve the earlier outcome. Observations of unauthorised effects
+MUST retain the actual authority decision, including denial or revocation.
 
-Implementations MUST NOT claim conformance until the schema, compatibility behaviour and conformance tests are ratified and exercised.
+[cols="1,2",options="header"]
+|===
+| Action status | Allowed execution status
+| `not-started`, `proposed` | `not-started`
+| `dispatched` | `queued`, `accepted`, `unknown`
+| `completed` | `completed`
+| `failed` | `failed`
+| `cancelled` | `not-started` before dispatch, or `cancelled`
+|===
+
+The `receipt` field MUST be present. JSON `null` records that a receipt is
+unavailable and is mandatory for `not-started` execution. A non-null value
+references an executor receipt for this attempt. A completed action with no
+receipt remains an unsubstantiated report. Verification of domain semantics
+requires separate evidence, even if the executor supplies a receipt.
+
+=== Translation evidence
+
+Omit `translation` when no translation is claimed. Otherwise
+`translation.evidence` MUST have the literal form `#/evidence/N`, where N is
+a zero-based decimal index without leading zeros. It MUST select an existing
+entry in the same record with a kind from the corresponding row below.
+An entry marked `rejected` MUST NOT support the claim. Preserve contrary
+evidence as separate entries. This local check does not establish the truth
+of a claim, even when its producer labels it `verified`.
+
+[cols="1,2,2",options="header"]
+|===
+| Fidelity | Other required translation fields | Referenced evidence kind
+| `exact` | `theory_pack`, `backend` | `binding-proof` or `binding-policy`
+| `conservative` | `theory_pack`, `backend`, non-empty `losses` | `loss-declaration`
+| `heuristic` | `generator`, `validation_target` | `generator-provenance`
+| `refused` | `reason_code` | `refusal-reason`
+|===
+
+Before relying on the translation a consumer MUST check the referenced
+material against the named translation and Section 09. Missing or unverified
+support cannot establish equivalence. A new translation needs a new assessment.
+The fidelity of the earlier instance remains unchanged.
+
+== Migration from 0.1
+
+This is a breaking, opt-in proposal. A producer MUST retain the original
+record and MUST NOT migrate it by changing the version string alone.
+
+. Check the source under the 0.1 schema. Preserve its interaction identifier.
+  Allocate a distinct record ID for the new snapshot. Resolve any earlier
+  predecessor against known records. If that mapping is ambiguous, stop.
+. Preserve the original request or supply an immutable reference. Resolve
+  blank names, conflicting participant IDs and contradictory states at source.
+  Never infer permission or manufacture a missing receipt.
+. Map translation evidence to a local entry of the right kind. Gather the
+  fidelity-specific fields from the source material. If they are unavailable,
+  keep the 0.1 record and report the gap. Do not invent a refusal or upgrade
+  a heuristic to make migration succeed.
+. Validate the candidate under the new identifier and run the local checks.
+  Treat a rejected migration as a separate diagnostic, retaining the original.
+
+== Examples and verification
+
+The link:../docs/examples/affinescript-interaction-record.adoc[AffineScript example]
+shows both versions. The link:../docs/interaction-record-compatibility.adoc[compatibility register]
+records ownership, tests and open questions. The test suite covers disagreement, pending authority, unverified completion, translation
+evidence, missing obligations, continuation and invalid attribution.
+
+== Decisions before ratification
+
+Review the identifier allocation and retention policies, signatures, conflict
+handling, retransmission and redaction. Exercise the profile with independent
+consumers and live receipts under controlled conditions. Apply the repository's
+RFC and approval process before any stable release. Passing the fixtures alone
+does not establish implementation conformance.

@@ -49,7 +49,7 @@ Engine |Draft
 |link:spec/09-translation-honesty.adoc[09] |Translation Honesty
 Vocabulary |Draft
 
-|link:spec/10-interaction-record.adoc[10] |Interaction Record (Experimental Extension) |Proposal
+|link:spec/10-interaction-record.adoc[10] |Interaction Record (Opt-in) |1.0 draft 1, link:docs/interaction-record-compatibility.adoc[tests]
 |===
 
 == Reference Implementation

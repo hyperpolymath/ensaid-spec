@@ -18,50 +18,108 @@ It identifies reuse opportunities and missing evidence. It is *not* an implement
 | eNSAID Section 07 | Contractile governance | Reference governing contract and version; do not independently enforce it
 | eNSAID Section 08 | Obligation status and dependency propagation | Reuse obligation IDs, status and diagnostics; never re-evaluate authoritative facts in this record
 | eNSAID Section 09 | Translation honesty (exact/conservative/heuristic/refused) | Use status vocabulary and required evidence; retain immutable status for each translation instance
-| DEED | Normative grammar in metadatastician/standards `1-formats/deed/spec/abnf/deed.abnf` (v2.0.0, checked 2026-11-16) | Refer to actual DEED files; this JSON candidate is not DEED
-| K9 component | `1-formats/k9/spec/K9-CONTRACT-SPEC.adoc` and Nickel contract | Reference authorisation/validation, not duplicate pedigree or leashes
-| K9 coordination | `2-protocols/k9-coordination/spec/COORDINATION-K9-SPEC.adoc` and its normative ABNF | Distinguish `coordination.k9` from K9 components
+| DEED | https://github.com/metadatastician/standards/blob/e1c095dfbaacf36cbabcb8ea58f169171e8e37a7/1-formats/deed/spec/abnf/deed.abnf[Grammar v2.0.1] | Link to the governing deed
+| K9 component | https://github.com/metadatastician/standards/blob/e1c095dfbaacf36cbabcb8ea58f169171e8e37a7/1-formats/k9/spec/contract/k9_contract.ncl[Nickel contract v1.0.0] | Preserve the component's own validation and authority
+| K9 coordination | https://github.com/metadatastician/standards/blob/e1c095dfbaacf36cbabcb8ea58f169171e8e37a7/2-protocols/k9-coordination/spec/abnf/coordination-k9.abnf[Coordination grammar v1.3.0] | Keep the coordination file separate from components and BoJ envelopes
 |===
 
-== Integration seam register (repository inspection, 2026-11-16)
+== Integration review, 27 December 2026
 
-[cols="1,2,2,3",options="header"]
+The links pin the inspected sources. Only the record and envelope fixtures
+were exercised offline. The observations below do not certify a running deployment.
+
+=== S-01 and S-02. PanLL and Contractiles
+
+The PanLL https://github.com/hyperpolymath/panll/blob/8c804740fbdcdc0af702b3e1971ec9fd14b23aa9/src/core/Contractiles.affine[Contractiles port],
+https://github.com/hyperpolymath/panll/blob/8c804740fbdcdc0af702b3e1971ec9fd14b23aa9/src/core/AntiCrash.affine[AntiCrash],
+https://github.com/hyperpolymath/panll/blob/8c804740fbdcdc0af702b3e1971ec9fd14b23aa9/src/core/BojEngine.affine[BoJ engine] and
+https://github.com/hyperpolymath/panll/blob/8c804740fbdcdc0af702b3e1971ec9fd14b23aa9/src/core/HypatiaEngine.affine[Hypatia engine] still defer semantic
+implementation to issue 148. The Rust panel contract checker (PCC) supplies
+a separate source of obligation results.
+
+[cols="2,3",options="header"]
 |===
-| ID | Source | Status | Evidence / consequence
-| S-01 | PanLL interaction and Contractiles | Partial / unverified | `src/core/Contractiles.affine`, `AntiCrash.affine`, `BojEngine.affine`, `HypatiaEngine.affine` are TODO semantic ports. Other PanLL engines and PCC Rust implementation must be inspected before any global absence claim.
-| S-03 | BoJ MCP and coordination | Present, runtime not tested | `mcp-bridge/lib/dispatcher.js` implements routing; `mcp-bridge/lib/nickel-validator.js` allows skipped Nickel checks unless `COORD_REQUIRE_NICKEL=1`. Authorisation and envelope-validation guarantees require environment-specific tests.
-| S-03 | BoJ path/task claims | Mixed | `mcp-bridge/lib/path-claims.js` explicitly describes path-overlap detection as advisory, distinct from backend task-ID locking. Do not claim filesystem exclusivity.
-| S-04 | Hypatia analysis and dispatch | Present in code; runtime not tested | `lib/pattern_analyzer.ex` and `lib/merge_orchestration/dispatcher.ex` use findings, manifest entries and safety routing. A Hypatia recommendation is not execution permission.
-| S-06 | VeriSimDB/Lithoglyph | Not assessed for this profile | No continuity feature or operational integration is implied by a record's temporal links.
-| S-06 | Specification initialisation | Known pre-existing blocker | `REQUIRES_INITIALISATION.adoc` reports eight unresolved substitutions. Do not invent values or remove marker.
-| S-07 | Legacy A2ML vs current DEED | Compatibility debt | `0-AI-MANIFEST.a2ml` and eNSAID Section 07 contain A2ML-era guidance. DEED migrations require grammar/semantic checks and separate review, not mechanical extension.
+| Observed PCC output | Proposed record mapping
+| https://github.com/hyperpolymath/panll/blob/8c804740fbdcdc0af702b3e1971ec9fd14b23aa9/tools/pcc/src/obligation.rs[Obligation] `id` and `status`
+| Preserve the panel-qualified ID as `ref` within the referenced report. Copy `satisfied`, `unsatisfied` or `blocked` without recomputation. Section 08 also permits `unknown` for unavailable results.
+| https://github.com/hyperpolymath/panll/blob/8c804740fbdcdc0af702b3e1971ec9fd14b23aa9/tools/pcc/src/propagator.rs[Dependencies] and https://github.com/hyperpolymath/panll/blob/8c804740fbdcdc0af702b3e1971ec9fd14b23aa9/tools/pcc/src/reporter.rs[JSON report]
+| Retain the full report as an evidence locator for the relevant revision. The compact record cannot reproduce `depends_on`, `failure_class` or diagnostics from a status alone.
+| https://github.com/hyperpolymath/panll/blob/8c804740fbdcdc0af702b3e1971ec9fd14b23aa9/tools/pcc/src/contract.rs[Optional contractile health] and panel policy
+| An absent `contractile:<panel>` result does not imply health. Panel `releasable` and `visible` do not grant authority to perform a task.
 |===
 
-== Proposed ownership decisions
+=== S-03. BoJ coordination and capability dispatch
 
-* eNSAID spec owns vocabulary and optional interchange contract.
-* PanLL or another conforming eNSAID interface owns interaction presentation, not the interaction's universal identity or storage.
-* BoJ owns its own capability, coordination and tool-execution boundaries. This profile may carry foreign keys to BoJ claims and receipts.
-* Hypatia owns governance analysis, not general-purpose judgement or permission.
-* Domain-specific validators own semantic evidence (for example, AffineScript compiler checks, proof ledger and capability matrix).
-* K9/DEED policy owners govern permissions and compliance; the record preserves references rather than producing authorisation.
-* Any storage or provenance substrate must establish identity and integrity separately. A predecessor link is not sufficient proof of diachronic identity.
+* The https://github.com/hyperpolymath/boj-server/blob/5e8d9946ad5ffc01446324684ca06ce4f17569be/mcp-bridge/lib/tools.js[tool declarations] and https://github.com/hyperpolymath/boj-server/blob/5e8d9946ad5ffc01446324684ca06ce4f17569be/mcp-bridge/lib/dispatcher.js[dispatcher]
+  reject undeclared arguments. The cartridge's https://github.com/stuff-of-awe/boj-server-cartridges/blob/942619486d1586d3e73fa55da7a673f0b679e82b/cartridges/cross-cutting/agentic/local-coord-mcp/schemas/coord-messages.json[Draft 7 document]
+  contains separate `envelope` and `payloads` schemas. Validating only
+  the outer document misses those constraints. Neither the envelope nor the
+  `fyi` payload admits an extra interaction field.
+* Store the record separately. Where both sides agree, correlate a message
+  using the existing optional `correlation_id` (at most 64 characters).
+  Preserve any existing correlation. If the identifier does not fit, maintain
+  an external mapping keyed by the sender and `msg_id` instead of truncating it.
+* The https://github.com/hyperpolymath/boj-server/blob/5e8d9946ad5ffc01446324684ca06ce4f17569be/mcp-bridge/lib/nickel-validator.js[Nickel bridge] applies
+  https://github.com/stuff-of-awe/boj-server-cartridges/blob/942619486d1586d3e73fa55da7a673f0b679e82b/cartridges/cross-cutting/agentic/local-coord-mcp/schemas/coord-messages-contracts.ncl[dependent checks] to parseable
+  object messages on the two send paths. `COORD_REQUIRE_NICKEL=1` checks
+  for the executable. An absent contracts file can still yield a skipped check.
+  The dispatcher tests `ok` and does not require a non-skipped result.
+  Record unavailable verification as unknown.
+* The https://github.com/stuff-of-awe/boj-server-cartridges/blob/942619486d1586d3e73fa55da7a673f0b679e82b/cartridges/cross-cutting/agentic/local-coord-mcp/adapter/local_coord_adapter.zig[gated send adapter] passes the
+  outer risk tier separately from the message. Its `delivered` and
+  `quarantined` results describe transport. Neither establishes task completion.
+  The https://github.com/stuff-of-awe/boj-server-cartridges/blob/942619486d1586d3e73fa55da7a673f0b679e82b/cartridges/cross-cutting/agentic/local-coord-mcp/ffi/local_coord_ffi.zig[Zig implementation] copies at most 512
+  bytes on both gated paths, even though the tool declaration allows 65,536
+  characters. Check encoded byte length before relying on any envelope.
+* https://github.com/hyperpolymath/boj-server/blob/5e8d9946ad5ffc01446324684ca06ce4f17569be/mcp-bridge/lib/path-claims.js[Path overlap warnings] are advisory. A task claim
+  does not establish exclusive filesystem access.
 
-== Acceptance conditions before ratification
+=== S-04 to S-06. Other evidence
 
-. Specify a canonical identifier and attribution scheme; distinguish assertion from authenticated signature.
-. Complete the reference-implementation audit (PanLL PCC Rust versus AffineScript ports).
-. Prove that optional consumers can ignore this extension without breaking Sections 01–09.
-. Decide privacy, sensitive reasoning and retention boundaries.
-. Define failure and cancellation receipts, deduplication, and reconciliation for retried actions.
-. Show conformance fixtures: missing attribution, no authority, unknown obligation, heuristic translation, missing receipt, and conflicting interpretations.
-. Reconcile the initialisation marker and legacy A2ML conventions in separate scoped changes; do not hide them in this proposal.
+* S-04. The earlier Hypatia inspection covered
+  https://github.com/hyperpolymath/hypatia/blob/aa621fd1bc14e7e40409b648693b32e91e48c9e1/lib/merge_orchestration/dispatcher.ex[merge routing].
+  Retain a finding as a report with its source revision. It cannot stand in
+  for a permission decision or execution receipt.
+* S-05. Translation claims follow link:../spec/09-translation-honesty.adoc[Section 09].
+  The fixtures check fields and local evidence links for all four categories.
+  A compiler or proof checker still owns the substantive judgement.
+* S-06. A predecessor is a record reference. Storage integrity, authenticated
+  continuity and VeriSimDB or Lithoglyph integration remain untested.
 
-== Relevant repositories
+== Remaining decisions
 
-* https://github.com/hyperpolymath/ensaid-spec[eNSAID specification]
-* https://github.com/hyperpolymath/panll[PanLL]
-* https://github.com/hyperpolymath/boj-server[BoJ]
-* https://github.com/hyperpolymath/hypatia[Hypatia]
-* https://github.com/hyperpolymath/affinescript[AffineScript]
-* https://github.com/metadatastician/standards[Standards]
+. Agree on identifiers, who may sign or read a record, redaction and retention.
+. Test refusal, cancellation, retries and conflicting histories with independent
+  producers and consumers. Verify that consumers of Sections 01–09 can ignore the extension.
+. Run a controlled PCC and BoJ round trip with authentic source reports,
+  independently checked authority and real receipts before claiming interoperability.
+. Resolve the eight initialisation placeholders and legacy A2ML guidance in
+  their own governance review. This proposal changes neither format.
+
+== Reproducing the checks
+
+From the repository root, run the following commands.
+
+[source,shell]
+----
+bun install --frozen-lockfile
+bun run test
+----
+
+The tests parse both JSON blocks in the
+link:examples/affinescript-interaction-record.adoc[worked example].
+Every structural rejection must match the expected JSON path and validation
+keyword. Local reference failures must first pass the schema. The tests
+do not execute AffineScript, query a live authority or contact an executor.
+
+To repeat the optional offline BoJ check, use a local checkout of
+`stuff-of-awe/boj-server-cartridges` at `942619486d1586d3e73fa55da7a673f0b679e82b`.
+Pipe the pinned document to the test. A digest check guards against schema drift.
+
+[source,shell]
+----
+bun tests/interaction-record.mjs --boj < "$CARTRIDGES/cartridges/cross-cutting/agentic/local-coord-mcp/schemas/coord-messages.json"
+----
+
+This exercises only the Draft 7 envelope and `fyi` payload shapes.
+It does not run the Nickel contracts or send any messages.

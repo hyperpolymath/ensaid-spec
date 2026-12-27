@@ -1,8 +1,1 @@
-{
-  "devDependencies": {
-    "prettier": "3.10.1"
-  },
-  "license": "MPL-2.0",
-  "name": "ensaid-spec",
-  "private": true
-}
+{"devDependencies":{"ajv":"8.20.0","prettier":"3.10.1"},"license":"MPL-2.0","name":"ensaid-spec","private":true,"scripts":{"test":"sh tests/run.sh"}}
