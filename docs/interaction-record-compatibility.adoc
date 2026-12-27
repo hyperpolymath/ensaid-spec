@@ -114,11 +114,11 @@ do not execute AffineScript, query a live authority or contact an executor.
 
 To repeat the optional offline BoJ check, use a local checkout of
 `stuff-of-awe/boj-server-cartridges` at `942619486d1586d3e73fa55da7a673f0b679e82b`.
-Pass the path to the pinned document as the only argument.
+Pipe the pinned document to the test. A digest check guards against schema drift.
 
 [source,shell]
 ----
-bun tests/interaction-record.mjs "$CARTRIDGES/cartridges/cross-cutting/agentic/local-coord-mcp/schemas/coord-messages.json"
+bun tests/interaction-record.mjs --boj < "$CARTRIDGES/cartridges/cross-cutting/agentic/local-coord-mcp/schemas/coord-messages.json"
 ----
 
 This exercises only the Draft 7 envelope and `fyi` payload shapes.

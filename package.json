@@ -1,12 +1,1 @@
-{
-  "devDependencies": {
-    "ajv-dist": "github:ajv-validator/ajv-dist#e02dafa619f3bc7a9124b5f9b5da7768e434691b",
-    "prettier": "3.10.1"
-  },
-  "license": "MPL-2.0",
-  "name": "ensaid-spec",
-  "private": true,
-  "scripts": {
-    "test": "bun tests/interaction-record.mjs"
-  }
-}
+{"devDependencies":{"ajv":"8.20.0","prettier":"3.10.1"},"license":"MPL-2.0","name":"ensaid-spec","private":true,"scripts":{"test":"sh tests/run.sh"}}

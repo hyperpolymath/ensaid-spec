@@ -2,12 +2,20 @@
 // Offline conformance fixtures for Section 10. Never dereference a locator.
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import Ajv2020 from "ajv-dist/dist/ajv2020.bundle.js";
+import { createHash } from "node:crypto";
+import Ajv2020 from "ajv/dist/2020.js";
 
 const read = (path) => readFileSync(new URL("../" + path, import.meta.url), "utf8");
 const doc = read("docs/examples/affinescript-interaction-record.adoc");
-const records = [...doc.matchAll(/^\[source,json\]\r?\n----\r?\n([\s\S]*?)\r?\n----\r?$/gm)]
-  .map((match) => JSON.parse(match[1]));
+const records = doc
+  .replaceAll("\r\n", "\n")
+  .split("\n[source,json]\n----\n")
+  .slice(1)
+  .map((block) => {
+    const end = block.indexOf("\n----\n");
+    assert.ok(end >= 0, "Unclosed JSON block");
+    return JSON.parse(block.slice(0, end));
+  });
 assert.equal(records.length, 2, "Expected one record per profile");
 const [draft, original] = records;
 const ajv = new Ajv2020({ allErrors: true, strict: true, strictRequired: false });
@@ -107,7 +115,7 @@ invalid(change((r) => delete r.intent.request), "/intent", "oneOf");
 invalid(change((r) => r.intent.request_ref = "example:other"), "/intent", "oneOf");
 invalid(change((r) => r.authority.source = "  "), "/authority/source", "pattern");
 invalid(change((r) => r.execution.provider = ""), "/execution/provider", "pattern");
-invalid(change((r) => r.authority.token = "unexpected"), "/authority", "additionalProperties");
+invalid(change((r) => r.authority.unrecognised = true), "/authority", "additionalProperties");
 invalid(change((r) => delete r.record_id), "", "required");
 invalid(change((r) => delete r.continuation.predecessor), "/continuation", "required");
 broken(change((r) => r.participants[1].id = r.participants[0].id), "duplicate-id");
@@ -206,10 +214,18 @@ console.log("Section 10 passed", totals);
 
 // Supply a local, pinned registry checkout to exercise the foreign schema.
 // This checks the envelope and FYI shape only. No dispatch, format or Nickel checks.
-if (process.argv.length > 3) throw Error("Expected at most one BoJ schema path");
+if (process.argv.length > 3) throw Error("Expected only --boj");
 if (process.argv[2]) {
-  const { default: Ajv7 } = await import("ajv-dist/dist/ajv7.bundle.js");
-  const coord = JSON.parse(readFileSync(process.argv[2], "utf8"));
+  const { default: Ajv7 } = await import("ajv/dist/ajv.js");
+  assert.equal(process.argv[2], "--boj");
+  const source = readFileSync(0, "utf8").replaceAll("\r\n", "\n");
+  // Compile only the inspected registry revision. Recheck both shapes on update.
+  assert.equal(
+    createHash("sha256").update(source).digest("hex"),
+    "34c667358f95d905ebdd7e51d467f4a4c80183068a0d1deef5b641097829af91",
+    "Unexpected BoJ schema revision",
+  );
+  const coord = JSON.parse(source);
   assert.equal(coord.$id, "https://boj.dev/schemas/coord-messages/v1.json");
   assert.equal(coord.$schema, "https://json-schema.org/draft-07/schema#");
   assert.ok(coord.envelope && coord.payloads.fyi);

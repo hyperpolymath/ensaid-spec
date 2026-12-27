@@ -26,7 +26,7 @@ checkout. The regular suite runs offline after installation.
 * Independently produced records and a consumer that only implements Sections 01–09.
 * A controlled round trip with original PCC reports and BoJ receipts.
 * Verification of signatures, privacy controls and the underlying proof or policy.
-* A dedicated CI run of the suite. Repository governance checks alone cannot establish conformance.
+* Independent integration checks beyond the package test run by the shared governance workflow.
 * Coverage reporting and performance benchmarks. The fuzz directory still contains a placeholder.
 
 The earlier CRG C entry dated 4 April 2026 is historical. These fixtures
