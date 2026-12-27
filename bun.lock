@@ -5,11 +5,14 @@
     "": {
       "name": "ensaid-spec",
       "devDependencies": {
+        "ajv-dist": "github:ajv-validator/ajv-dist#e02dafa619f3bc7a9124b5f9b5da7768e434691b",
         "prettier": "3.10.1",
       },
     },
   },
   "packages": {
+    "ajv-dist": ["ajv-dist@github:ajv-validator/ajv-dist#e02dafa619f3bc7a9124b5f9b5da7768e434691b", {}, "ajv-validator-ajv-dist-e02dafa"],
+
     "prettier": ["prettier@3.10.1", "", { "bin": { "prettier": "bin/prettier.cjs" } }, "sha512-70vp3ZUYoPlFbF9uiTdXHUUCGEIp7d4+6p+8DYbkm2jP7x/3i/paXVF6dopSI3zd/CEitrZN1rc4i85xWmmXlg=="],
   }
 }

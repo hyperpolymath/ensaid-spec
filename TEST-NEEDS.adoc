@@ -1,32 +1,33 @@
-== TEST-NEEDS.md — ensaid-spec
+// SPDX-License-Identifier: CC-BY-SA-4.0
+= eNSAID conformance checks
 
-=== CRG Grade: C — ACHIEVED 2026-04-04
+== Interaction records
 
-=== Current Test State
+Run from the repository root with Bun.
 
-[cols=",,",options="header",]
-|===
-|Category |Count |Notes
-|Test directories |2 |Location(s): /tests, /spec
-|CI workflows |12 |Running tests on GitHub Actions
-|Tests |Present |Configured in CI workflows
-|===
-
-=== What’s Covered
-
-* [x] Tests present and running
-* [x] CI integration active
-
-=== Still Missing (for CRG B+)
-
-* [ ] Code coverage reports (codecov integration)
-* [ ] Detailed test documentation in CONTRIBUTING.md
-* [ ] Integration tests beyond unit tests
-* [ ] Performance benchmarking suite
-
-=== Run Tests
-
-[source,bash]
+[source,shell]
 ----
-(check Makefile/justfile/package.json for test command)
+bun install --frozen-lockfile
+bun run test
 ----
+
+The suite reads both link:docs/examples/affinescript-interaction-record.adoc[AffineScript records]
+directly from the documentation. It checks schema separation, required
+attribution, authority, the action and execution matrix, all four fidelity
+categories, evidence links and continuation. Negative fixtures must fail on
+the expected field and rule.
+
+The link:docs/interaction-record-compatibility.adoc[compatibility register]
+explains how to run the optional BoJ envelope checks with a local cartridge
+checkout. The regular suite runs offline after installation.
+
+== Coverage still needed
+
+* Independently produced records and a consumer that only implements Sections 01–09.
+* A controlled round trip with original PCC reports and BoJ receipts.
+* Verification of signatures, privacy controls and the underlying proof or policy.
+* A dedicated CI run of the suite. Repository governance checks alone cannot establish conformance.
+* Coverage reporting and performance benchmarks. The fuzz directory still contains a placeholder.
+
+The earlier CRG C entry dated 4 April 2026 is historical. These fixtures
+do not assign a new grade or establish runtime conformance.
